@@ -36,8 +36,8 @@ static int SDLCALL racer_thread(void *data) {
     }
 
     // const int race_interations = 500;
-    const int race_interations = SDL_rand(5000);
-    // const int race_interations = SDL_min(500, SDL_rand(1000));
+    // const int race_interations = SDL_rand(5000);
+    const int race_interations = SDL_min(100, SDL_rand(1000));
     racer->speed_increment = 1.0 / (float)race_interations;
 
     for (int i = 0; i < race_interations; i++) {
@@ -278,6 +278,7 @@ int main(int argc, char *argv[])
                 nullptr,
                 nullptr
             );
+            bool finish_sound_played = false;
             // audio
             
             // threading
@@ -383,10 +384,13 @@ int main(int argc, char *argv[])
 
                     SDL_PauseAudioStreamDevice(race_loop_as);
                     SDL_ClearAudioStream(race_loop_as);
-                    if (((SDL_GetTicks() / 100) % 2) == 0) {
+                    
+                    // if (((SDL_GetTicks() / 100) % 2) == 0) {
+                    if (!finish_sound_played) {
                         SDL_ClearAudioStream(finish_race_as);
                         SDL_PutAudioStreamData(finish_race_as, finish_race_buf, finish_race_len);
                         SDL_ResumeAudioStreamDevice(finish_race_as);
+                        finish_sound_played = true;
                     }
                 }
                 // Race
