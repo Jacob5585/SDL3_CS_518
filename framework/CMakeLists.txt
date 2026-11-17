@@ -9,6 +9,7 @@ set(SOURCES
     main.cpp
     framerate.cpp
     framework.cpp
+    splash.cpp
 )
 
 add_executable(framework ${SOURCES})
