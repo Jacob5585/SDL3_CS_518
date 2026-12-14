@@ -15,7 +15,9 @@ public:
     void update();
 
 private:
-
+    bool won_ = false;
+    SDL_Texture *bg = nullptr;
+    SDL_Texture *star = nullptr;
 };
 
 

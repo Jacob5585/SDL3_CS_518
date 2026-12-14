@@ -15,7 +15,8 @@ public:
     void update();
 
 private:
-
+    int selected = 0;
+    SDL_Texture *bg = nullptr;
 };
 
 

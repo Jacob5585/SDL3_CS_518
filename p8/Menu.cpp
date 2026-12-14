@@ -1,19 +1,28 @@
-#include <string>
-
 #include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
+
+#include <string>
 
 #include "SDL3_gfxPrimitives.h"
 
+#include "assets.h"
 #include "framework.h"
 #include "Menu.h"
 #include "util.h"
 
 Menu::Menu(Framework *fw) : State(fw) {
 
+    SDL_IOStream *io = SDL_IOFromConstMem(ice_background_jpeg, ice_background_jpeg_len);
+    SDL_Surface *surf = IMG_Load_IO(io, true);
+    bg = SDL_CreateTextureFromSurface(rend, surf);
+    SDL_DestroySurface(surf);
+
     return;
 }
 
 Menu::~Menu() {
+
+    SDL_DestroyTexture(bg);
 
     return;
 }
@@ -21,39 +30,43 @@ Menu::~Menu() {
 bool Menu::handle_event(SDL_Event *e) {
     bool result = false;
 
-    switch(e->type){
+    switch(e->type) {
     case SDL_EVENT_KEY_DOWN:
         switch(e->key.key) {
-        case SDLK_ESCAPE:
-            fw->transition("splash");
+        case SDLK_UP:
+            selected = (selected + 2) % 3;
             result = true;
             break;
-        case SDLK_UP:
-            SDL_Log("Up");
+        case SDLK_DOWN:
+            selected = (selected + 1) % 3;
+            result = true;
+            break;
+        case SDLK_RETURN:
+        case SDLK_SPACE:
+            if(selected == 0) {
+                fw->transition("skate");
+            } else if(selected == 1) {
+                fw->transition("about");
+            } else {
+                /* "Quit": transition() can't quit (an unregistered name is a
+                 * silent no-op), so push a QUIT event and let the framework's
+                 * default handler for the unhandled event quit the program. */
+                SDL_Event q;
+                q.type = SDL_EVENT_QUIT;
+                SDL_PushEvent(&q);
+            }
             result = true;
             break;
         default:
             break;
         }
         break;
-    case SDL_EVENT_MOUSE_BUTTON_DOWN:
-        {
-            float mx, my;
-            SDL_GetMouseState(&mx, &my);
-            SDL_Rect r = {
-                .x = 200,
-                .y = 200,
-                .w = 400,
-                .h = 200
-            };
-            SDL_Point m = {.x = (int)mx, .y = (int)my};
-
-            if(SDL_PointInRect(&m, &r)) {
-                fw->transition("dbf");
-            }
-        }
+    default:
+        break;
     }
 
+    /* SDLK_ESCAPE and SDL_EVENT_QUIT are deliberately left unhandled:
+     * the framework's default handler quits from the menu. */
 
     return result;
 }
@@ -64,39 +77,52 @@ void Menu::leave() {
     return;
 }
 void Menu::draw() {
-    fw->get_state("splash")->draw();
 
-    /*
-     * "Shade" the background with a slowly animated
-     * set of "barber pole" lines
-     */
-    int size = fw->width + fw->height;
-    for(int i = 0; i < size; i += 10) {
-        int p = i + fw->fr.get_cnt() % 10;
-        aalineRGBA(rend, 0, p, p, 0, 0xFF, 0xFF, 0xFF, 255);
+    /* The ice background covers the whole window */
+    SDL_FRect dst = {
+        .x = 0.0f,
+        .y = 0.0f,
+        .w = (float)fw->width,
+        .h = (float)fw->height
+    };
+    SDL_RenderTexture(rend, bg, nullptr, &dst);
+
+    /* Title */
+    string_bg_fg_rgba(rend, "Penguin Skate",
+                     fw->width / 2, 100,
+                     0x00, 0x00, 0x00, SDL_ALPHA_OPAQUE,
+                     0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE,
+                     TextAlign::Center, TextVAlign::Middle
+    );
+
+    /* Options */
+    const char *options[3] = { "Skate", "About", "Quit" };
+    for(int i = 0; i < 3; i++) {
+        int y = fw->height / 2 - 50 + i * 50;
+
+        if(i == selected) {
+            roundedBoxRGBA(rend,
+                          fw->width / 2 - 120, y - 14,
+                          fw->width / 2 + 120, y + 14,
+                          8,
+                          0x10, 0x30, 0x50, 0xB0
+            );
+        }
+
+        string_bg_fg_rgba(rend, options[i],
+                         fw->width / 2, y,
+                         0x00, 0x00, 0x00, i == selected ? SDL_ALPHA_OPAQUE : 0x80,
+                         0xFF, 0xFF, 0xFF, i == selected ? SDL_ALPHA_OPAQUE : 0xC0,
+                         TextAlign::Center, TextVAlign::Middle
+        );
     }
 
-    roundedBoxRGBA(rend, 200, 200, 600, 400, 12,
-                   0x44, 0x66, 0x99, SDL_ALPHA_OPAQUE
-    );
-
-    string_bg_fg_rgba(rend, "Press UP for \"up\"",
-                      20, 20, 0, 0, 0, SDL_ALPHA_OPAQUE,
-                      0xFF, 0XFF, 0XFF, SDL_ALPHA_OPAQUE
-    );
-
-    string_bg_fg_rgba(rend, "Press ESC to go back",
-                      20, 30, 0, 0, 0, SDL_ALPHA_OPAQUE,
-                      0xFF, 0XFF, 0XFF, SDL_ALPHA_OPAQUE
-    );
-
-    string_bg_fg_rgba(rend,
-               "DataBase Fabulous???",
-               (200 + 600) / 2,
-               (200 + 400) / 2,
-               0, 0, 0, SDL_ALPHA_OPAQUE,
-               0xFF, 0XFF, 0XFF, SDL_ALPHA_OPAQUE,
-               TextAlign::Center, TextVAlign::Middle
+    /* Hint */
+    string_bg_fg_rgba(rend, "UP/DOWN select - ENTER choose - ESC quit",
+                     fw->width / 2, fw->height - 40,
+                     0x00, 0x00, 0x00, 0x80,
+                     0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE,
+                     TextAlign::Center, TextVAlign::Middle
     );
 
     return;
