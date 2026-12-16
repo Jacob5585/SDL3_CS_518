@@ -96,7 +96,7 @@ void Finish::draw() {
     SDL_RenderTexture(rend, star, nullptr, &star_dst);
 
     /* Identify whether you won or lost */
-    if(won_) {
+    if (won_) {
         string_bg_fg_rgba(rend, "YOU WIN!",
                          fw->width / 2, fw->height / 2 + 20,
                          0x00, 0x00, 0x00, SDL_ALPHA_OPAQUE,

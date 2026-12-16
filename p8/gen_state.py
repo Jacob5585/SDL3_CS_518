@@ -72,7 +72,3 @@ f.write(f'}}\n')
 f.write(f'void {s}::update() {{\n')
 f.write(f'    return;\n')
 f.write(f'}}\n')
-
-
-
-

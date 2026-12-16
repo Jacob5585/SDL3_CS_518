@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.15)
-project(framework_project CXX C)
+project(p8_project CXX C)
 set(CMAKE_CXX_STANDARD 20)
 
 include(FetchContent)
@@ -59,21 +59,21 @@ set(SOURCES
     ${ASSET_OUTPUT_SOURCE}
 )
 
-add_executable(framework ${SOURCES})
+add_executable(p8 ${SOURCES})
 
-target_include_directories(framework PRIVATE ${sdl3_gfx_SOURCE_DIR})
-target_include_directories(framework PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+target_include_directories(p8 PRIVATE ${sdl3_gfx_SOURCE_DIR})
+target_include_directories(p8 PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 
-target_compile_options(framework PRIVATE -Wall -Wpedantic -g)
+target_compile_options(p8 PRIVATE -Wall -Wpedantic -g)
 
 ### Uncomment these two lines on Linux for address sanitizer.
 ### This helps you identify the sources of segmentation faults.
 ### May not work outside Linux.
 
-#target_compile_options(framework PRIVATE -g -fsanitize=address)
-#target_link_options(framework PRIVATE -fsanitize=address)
+#target_compile_options(p8 PRIVATE -g -fsanitize=address)
+#target_link_options(p8 PRIVATE -fsanitize=address)
 
-target_link_libraries(framework PRIVATE
+target_link_libraries(p8 PRIVATE
     SDL3_image::SDL3_image
     SDL3_gfx_Static
     SDL3::SDL3

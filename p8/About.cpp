@@ -45,12 +45,15 @@ bool About::handle_event(SDL_Event *e) {
 
     return result;
 }
+
 void About::enter() {
     return;
 }
+
 void About::leave() {
     return;
 }
+
 void About::draw() {
 
     /* The ice background covers the whole window */
@@ -60,6 +63,7 @@ void About::draw() {
         .w = (float)fw->width,
         .h = (float)fw->height
     };
+
     SDL_RenderTexture(rend, bg, nullptr, &dst);
 
     string_bg_fg_rgba(rend, "Jacob Cormier",

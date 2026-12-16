@@ -14,7 +14,7 @@ Framework::Framework(int width, int height, std::string title) {
 }
 
 Framework::~Framework() {
-    if(current_state != nullptr) {
+    if (current_state != nullptr) {
         current_state->leave();
         current_state = nullptr;
     }
@@ -44,7 +44,7 @@ void Framework::transition(std::string state) {
 }
 
 void Framework::switch_state() {
-    if(current_state != nullptr) {
+    if (current_state != nullptr) {
         current_state->leave();
     }
 
@@ -53,7 +53,7 @@ void Framework::switch_state() {
     current_state = next_state;
     next_state = nullptr;
 
-    if(current_state != nullptr) {
+    if (current_state != nullptr) {
         current_state->enter();
     }
 
@@ -69,13 +69,13 @@ void Framework::run(std::string start_state) {
     bool quit = (current_state == nullptr);
     while(!quit) {
 
-        if(next_state != nullptr) {
+        if (next_state != nullptr) {
             switch_state();
         }
 
         // We're on the current state
         while(SDL_PollEvent(&e)) {
-            if(!current_state->handle_event(&e)) {
+            if (!current_state->handle_event(&e)) {
                 // does the framework care about the unhandled event?
                 switch(e.type) {
                 case SDL_EVENT_QUIT:
@@ -100,7 +100,7 @@ void Framework::run(std::string start_state) {
         }
 
         // events handled... do state stuff
-        if(current_state != nullptr) {
+        if (current_state != nullptr) {
             current_state->update();
             current_state->draw();
             SDL_RenderPresent(rend);
@@ -129,10 +129,3 @@ State::State(Framework *fw) {
 
     return;
 }
-
-
-
-
-
-
-

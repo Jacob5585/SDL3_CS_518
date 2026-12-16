@@ -4,18 +4,18 @@
 #include "framework.h"
 
 class About : public State {
-public:
-    About(Framework *fw);
-    ~About();
+    public:
+        About(Framework *fw);
+        ~About();
 
-    bool handle_event(SDL_Event *e);
-    void enter();
-    void leave();
-    void draw();
-    void update();
+        bool handle_event(SDL_Event *e);
+        void enter();
+        void leave();
+        void draw();
+        void update();
 
-private:
-    SDL_Texture *bg = nullptr;
+    private:
+        SDL_Texture *bg = nullptr;
 };
 
 
