@@ -118,7 +118,6 @@ void Framework::run(std::string start_state) {
 
 
 State *Framework::get_state(std::string s) {
-    /* NEEDS ERR CHECKING */
     return states[s];
 }
 

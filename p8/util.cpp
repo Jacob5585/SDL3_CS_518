@@ -19,7 +19,7 @@ void string_bg_fg_rgba(
     const int cheight = 10;
     const int text_width = std::strlen(s) * cwidth;
 
-    /* Adjust starting X based on horizontal justification */
+    // Adjust starting X based on horizontal justification
     Sint16 draw_x = x;
     if (h_align == TextAlign::Center) {
         draw_x -= text_width / 2;
@@ -27,7 +27,7 @@ void string_bg_fg_rgba(
         draw_x -= text_width;
     }
 
-    /* Adjust starting Y based on vertical justification */
+    // Adjust starting Y based on vertical justification
     Sint16 draw_y = y;
     if (v_align == TextVAlign::Middle) {
         draw_y -= cheight / 2;
@@ -35,14 +35,14 @@ void string_bg_fg_rgba(
         draw_y -= cheight;
     }
 
-    /* 8 neighboring pixel offsets for the outline */
+    // 8 neighboring pixel offsets for the outline
     constexpr Sint16 offsets[8][2] = {
         {-1, -1}, { 0, -1}, { 1, -1},
         {-1,  0},           { 1,  0},
         {-1,  1}, { 0,  1}, { 1,  1}
     };
 
-    /* Draw background outline */
+    // Background outline
     for (const auto& offset : offsets) {
         stringRGBA(
             renderer,
@@ -53,7 +53,7 @@ void string_bg_fg_rgba(
         );
     }
 
-    /* Draw foreground text on top */
+    // Foreground text on top
     stringRGBA(renderer, draw_x, draw_y, s, fg_r, fg_g, fg_b, fg_a);
 }
 

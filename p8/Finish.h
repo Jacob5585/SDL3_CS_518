@@ -15,7 +15,7 @@ class Finish : public State {
         void update();
 
     private:
-        bool won_ = false;
+        bool won = false;
         SDL_Texture *bg = nullptr;
         SDL_Texture *star = nullptr;
 };

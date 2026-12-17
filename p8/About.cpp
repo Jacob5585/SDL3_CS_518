@@ -66,18 +66,20 @@ void About::draw() {
 
     SDL_RenderTexture(rend, bg, nullptr, &dst);
 
-    string_bg_fg_rgba(rend, "Jacob Cormier",
-                     fw->width / 2, fw->height / 2,
-                     0x00, 0x00, 0x00, SDL_ALPHA_OPAQUE,
-                     0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE,
-                     TextAlign::Center, TextVAlign::Middle
+    string_bg_fg_rgba(
+        rend, "Jacob Cormier",
+        fw->width / 2, fw->height / 2,
+        0x00, 0x00, 0x00, SDL_ALPHA_OPAQUE,
+        0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE,
+        TextAlign::Center, TextVAlign::Middle
     );
 
-    string_bg_fg_rgba(rend, "Press ESC for menu",
-                     fw->width / 2, fw->height / 2 + 40,
-                     0x00, 0x00, 0x00, 0x80,
-                     0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE,
-                     TextAlign::Center, TextVAlign::Middle
+    string_bg_fg_rgba(
+        rend, "Press ESC for menu",
+        fw->width / 2, fw->height / 2 + 40,
+        0x00, 0x00, 0x00, 0x80,
+        0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE,
+        TextAlign::Center, TextVAlign::Middle
     );
 
     return;

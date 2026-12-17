@@ -25,8 +25,6 @@ Finish::Finish(Framework *fw) : State(fw) {
 
     io = SDL_IOFromConstMem(star_png, star_png_len);
     surf = IMG_Load_IO(io, true);
-    /* Contingency: key out the top-left pixel's color in case the sheet's
-     * background comes out opaque (harmless when it already has alpha). */
     SDL_SetSurfaceColorKey(surf, true, *(Uint32 *)surf->pixels);
     star = SDL_CreateTextureFromSurface(rend, surf);
     SDL_DestroySurface(surf);
@@ -55,28 +53,24 @@ bool Finish::handle_event(SDL_Event *e) {
         break;
     }
 
-    /* SDL_EVENT_QUIT is deliberately left unhandled: the framework quits. */
-
     return result;
 }
+
 void Finish::enter() {
+    won = static_cast<Skate *>(fw->get_state("skate"))->won;
 
-    /* Cross-state access via fw->get_state, matching the existing
-     * Menu-delegates-draw style */
-    won_ = static_cast<Skate *>(fw->get_state("skate"))->won;
-
-    SDL_Log("finish: %s", won_ ? "YOU WIN!" : "YOU LOSE");
+    SDL_Log("finish: %s", won ? "YOU WIN!" : "YOU LOSE");
 
     return;
 }
+
 void Finish::leave() {
     return;
 }
-void Finish::draw() {
 
+void Finish::draw() {
     const Uint64 cnt = fw->fr.get_cnt();
 
-    /* The ice background covers the whole window */
     SDL_FRect dst = {
         .x = 0.0f,
         .y = 0.0f,
@@ -85,7 +79,6 @@ void Finish::draw() {
     };
     SDL_RenderTexture(rend, bg, nullptr, &dst);
 
-    /* The star keeps hopping */
     const float y_off = -fabsf(sinf((float)cnt * HOP_SPEED)) * HOP_AMP;
     SDL_FRect star_dst = {
         .x = fw->width / 2.0f - STAR_SIZE / 2.0f,
@@ -95,32 +88,35 @@ void Finish::draw() {
     };
     SDL_RenderTexture(rend, star, nullptr, &star_dst);
 
-    /* Identify whether you won or lost */
-    if (won_) {
-        string_bg_fg_rgba(rend, "YOU WIN!",
-                         fw->width / 2, fw->height / 2 + 20,
-                         0x00, 0x00, 0x00, SDL_ALPHA_OPAQUE,
-                         0xFF, 0xD7, 0x00, SDL_ALPHA_OPAQUE,
-                         TextAlign::Center, TextVAlign::Middle
+    if (won) {
+        string_bg_fg_rgba(
+            rend, "YOU WIN!",
+            fw->width / 2, fw->height / 2 + 20,
+            0x00, 0x00, 0x00, SDL_ALPHA_OPAQUE,
+            0xFF, 0xD7, 0x00, SDL_ALPHA_OPAQUE,
+            TextAlign::Center, TextVAlign::Middle
         );
     } else {
-        string_bg_fg_rgba(rend, "YOU LOSE",
-                         fw->width / 2, fw->height / 2 + 20,
-                         0x00, 0x00, 0x00, SDL_ALPHA_OPAQUE,
-                         0xFF, 0x40, 0x40, SDL_ALPHA_OPAQUE,
-                         TextAlign::Center, TextVAlign::Middle
+        string_bg_fg_rgba(
+            rend, "YOU LOSE",
+            fw->width / 2, fw->height / 2 + 20,
+            0x00, 0x00, 0x00, SDL_ALPHA_OPAQUE,
+            0xFF, 0x40, 0x40, SDL_ALPHA_OPAQUE,
+            TextAlign::Center, TextVAlign::Middle
         );
     }
 
-    string_bg_fg_rgba(rend, "Press any key for menu",
-                     fw->width / 2, fw->height / 2 + 60,
-                     0x00, 0x00, 0x00, 0x80,
-                     0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE,
-                     TextAlign::Center, TextVAlign::Middle
+    string_bg_fg_rgba(
+        rend, "Press any key for menu",
+        fw->width / 2, fw->height / 2 + 60,
+        0x00, 0x00, 0x00, 0x80,
+        0xFF, 0xFF, 0xFF, SDL_ALPHA_OPAQUE,
+        TextAlign::Center, TextVAlign::Middle
     );
 
     return;
 }
+
 void Finish::update() {
     return;
 }
