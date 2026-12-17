@@ -17,6 +17,7 @@ set(ASSET_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/img/ice_background.jpeg"
     "${CMAKE_CURRENT_SOURCE_DIR}/img/penguin.png"
     "${CMAKE_CURRENT_SOURCE_DIR}/img/star.png"
+    "${CMAKE_CURRENT_SOURCE_DIR}/img/ice_hole.png"
 )
 
 # Define the command to run the generator

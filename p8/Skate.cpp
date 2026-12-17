@@ -16,11 +16,13 @@ const float FRICTION    = 0.96f;     // per-frame velocity multiplier
 const float MAX_SPEED   = 8.0f;      // clamp
 const float EDGE_MARGIN = 60.0f;     // random placement margin
 const float MIN_SEP     = 120.0f;    // min distance between player/target/hole
-const float HIT_RADIUS  = 28.0f;     // collision radius (target and hole)
 const int   GLEAM_EVERY = 10;        // frames between gleam spawns
 const int   GLEAM_LIFE  = 30;        // frames a gleam lives
-const float STAR_SIZE   = 56.0f;     // star draw size
-const float PENGUIN_H   = 112.0f;    // penguin draw height (width = H*224/756)
+const float STAR_SIZE   = 224.0f;    // star draw size (4x the original 56)
+const float HOLE_SIZE   = 112.0f;    // hole draw size (2x the original 56)
+const float STAR_HIT_RADIUS = 28.0f;             // star collision radius (original value)
+const float HOLE_HIT_RADIUS = HOLE_SIZE / 2.0f; // hole collision matches the drawn size
+const float PENGUIN_H   = 224.0f;    // penguin draw height, 2x the original 112 (width = H*224/756)
 const float HOP_AMP     = 18.0f;     // star hop amplitude
 const float HOP_SPEED   = 0.15f;     // star hop speed (rad/frame)
 const int   ANIM_STEP   = 5;         // frames per penguin animation frame
@@ -46,6 +48,12 @@ Skate::Skate(Framework *fw) : State(fw) {
     star = SDL_CreateTextureFromSurface(rend, surf);
     SDL_DestroySurface(surf);
 
+    io = SDL_IOFromConstMem(ice_hole_png, ice_hole_png_len);
+    surf = IMG_Load_IO(io, true);
+    SDL_SetSurfaceColorKey(surf, true, *(Uint32 *)surf->pixels);
+    hole = SDL_CreateTextureFromSurface(rend, surf);
+    SDL_DestroySurface(surf);
+
     return;
 }
 
@@ -54,6 +62,7 @@ Skate::~Skate() {
     SDL_DestroyTexture(bg);
     SDL_DestroyTexture(penguin);
     SDL_DestroyTexture(star);
+    SDL_DestroyTexture(hole);
 
     return;
 }
@@ -92,8 +101,6 @@ bool Skate::handle_event(SDL_Event *e) {
     default:
         break;
     }
-
-    // Note movement is polled in hanled in update()
 
     return result;
 }
@@ -149,21 +156,24 @@ void Skate::update() {
 
     const Uint64 cnt = fw->fr.get_cnt();
 
-    // Gleam animation,ice keeps gleaming even when paused, spawn periodically at random spots and fade out
-    if (cnt % GLEAM_EVERY == 0) {
-        for (int i = 0; i < NUM_GLEAMS; i++) {
-            if (gleams[i].life <= 0) {
-                gleams[i].x = (float)SDL_rand(fw->width);
-                gleams[i].y = (float)SDL_rand(fw->height);
-                gleams[i].life = GLEAM_LIFE;
-                break;
+    // Gleam animation: spawn periodically at random spots and fade out;
+    // freezes while paused
+    if (!quit_prompt) {
+        if (cnt % GLEAM_EVERY == 0) {
+            for (int i = 0; i < NUM_GLEAMS; i++) {
+                if (gleams[i].life <= 0) {
+                    gleams[i].x = (float)SDL_rand(fw->width);
+                    gleams[i].y = (float)SDL_rand(fw->height);
+                    gleams[i].life = GLEAM_LIFE;
+                    break;
+                }
             }
         }
-    }
 
-    for (int i = 0; i < NUM_GLEAMS; i++) {
-        if (gleams[i].life > 0) {
-            gleams[i].life -= 1;
+        for (int i = 0; i < NUM_GLEAMS; i++) {
+            if (gleams[i].life > 0) {
+                gleams[i].life -= 1;
+            }
         }
     }
 
@@ -207,13 +217,13 @@ void Skate::update() {
         }
 
         /* Collisions: hit the star to win, hit the hole to lose */
-        if (hypotf(px - tx, py - ty) < HIT_RADIUS) {
+        if (hypotf(px - tx, py - ty) < STAR_HIT_RADIUS) {
             won = true;
             fw->transition("finish");
             return;
         }
 
-        if (hypotf(px - hx, py - hy) < HIT_RADIUS) {
+        if (hypotf(px - hx, py - hy) < HOLE_HIT_RADIUS) {
             won = false;
             fw->transition("finish");
             return;
@@ -236,9 +246,34 @@ void Skate::draw() {
     };
     SDL_RenderTexture(rend, bg, nullptr, &dst);
 
-    // The hole in the ice: a dark circle
-    filledCircleRGBA(rend, (Sint16)hx, (Sint16)hy, (Sint16)HIT_RADIUS, 0x0a, 0x14, 0x28, SDL_ALPHA_OPAQUE);
-    aacircleRGBA(rend, (Sint16)hx, (Sint16)hy, (Sint16)HIT_RADIUS, 0x3a, 0x5a, 0x8a, SDL_ALPHA_OPAQUE);
+    if (quit_prompt) {
+        // Diagonal scanline: line y = x + c, clipped to the window
+        const auto scanline = [&](int c, Uint8 r, Uint8 g, Uint8 b, Uint8 a) {
+            const int x1 = c < 0 ? -c : 0;
+            const int x2 = (fw->height - 1 - c) < fw->width - 1
+                        ? fw->height - 1 - c : fw->width - 1;
+            if (x1 <= x2) {
+                lineRGBA(
+                    rend, (Sint16)x1, (Sint16)(x1 + c),
+                    (Sint16)x2, (Sint16)(x2 + c),
+                    r, g, b, a
+                );
+            }
+        };
+        for (int c = -(fw->width - 1); c <= fw->height - 1; c += 8) {
+            scanline(c,     0x00, 0x00, 0x00, 0xA0);   // black line
+            scanline(c + 3, 0x80, 0x80, 0x80, 0x80);   // grey line
+        }
+    }
+
+    // The ice_hole in the ice: the ice_hole texture
+    SDL_FRect hole_dst = {
+        .x = hx - HOLE_SIZE / 2.0f,
+        .y = hy - HOLE_SIZE / 2.0f,
+        .w = HOLE_SIZE,
+        .h = HOLE_SIZE
+    };
+    SDL_RenderTexture(rend, hole, nullptr, &hole_dst);
 
     // Gleaming white sparkles that fade out
     for (int i = 0; i < NUM_GLEAMS; i++) {
@@ -248,8 +283,11 @@ void Skate::draw() {
         }
     }
 
-    // Hopping Star
-    const float y_off = -fabsf(sinf((float)cnt * HOP_SPEED)) * HOP_AMP;
+    // Hopping Star; freezes in place while paused
+    if (!quit_prompt) {
+        anim_cnt = cnt;
+    }
+    const float y_off = -fabsf(sinf((float)anim_cnt * HOP_SPEED)) * HOP_AMP;
     SDL_FRect star_dst = {
         .x = tx - STAR_SIZE / 2.0f,
         .y = ty + y_off - STAR_SIZE / 2.0f,
@@ -258,10 +296,11 @@ void Skate::draw() {
     };
     SDL_RenderTexture(rend, star, nullptr, &star_dst);
 
-    // Penguin animates while moving, flips when moving left
+    // Penguin animates while moving, flips when moving left; the walk cycle
+    // freezes while paused
     const int frame_w = penguin->w / PENGUIN_FRAMES;
     const float speed = hypotf(pvx, pvy);
-    const int frame = speed > 0.5f ? (int)((cnt / ANIM_STEP) % PENGUIN_FRAMES) : 0;
+    const int frame = speed > 0.5f ? (int)((anim_cnt / ANIM_STEP) % PENGUIN_FRAMES) : 0;
     
     SDL_FRect src = {
         .x = frame * frame_w,

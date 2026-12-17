@@ -20,6 +20,7 @@ class Skate : public State {
         SDL_Texture *bg = nullptr;
         SDL_Texture *penguin = nullptr;
         SDL_Texture *star = nullptr;
+        SDL_Texture *hole = nullptr;
 
         // Player position and velocity
         float px = 0.0f, py = 0.0f;
@@ -30,6 +31,10 @@ class Skate : public State {
         float hx = 0.0f, hy = 0.0f;
 
         bool quit_prompt = false;
+
+        // Frame counter used for animations (star hop, penguin walk); frozen
+        // while paused so they stop moving
+        Uint64 anim_cnt = 0;
 
         // Fixed pool of "gleam" sparkles on the ice
         struct Gleam {
